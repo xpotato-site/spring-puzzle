@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>ばね振動パズル | Xpotato</title>
+  <link rel="icon" href="./spring.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./game.mjs"></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="wrap mast-inner">
+      <span class="wordmark">Xpotato</span><span class="collection">物理教材</span>
+      <button class="guide-link" id="open-guide" type="button"><span class="help-mark" aria-hidden="true">?</span>遊び方</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>ばね振動パズル</h1>
+        <p>おもりとばねを選び、伸びと周期を目標に合わせよう。</p>
+        <p class="model-note">鉛直・無減衰の小振動。学習用に g = 10 m/s² とします。</p>
+      </div>
+      <div class="progress">
+        <label for="progress">クリア <b id="progress-count">0 / 3</b></label>
+        <progress id="progress" max="3" value="0">0 / 3</progress>
+      </div>
+    </div>
+    <noscript>このパズルを遊ぶには、ブラウザーの JavaScript を有効にしてください。</noscript>
+    <nav class="levels" aria-label="問題を選ぶ" id="levels"></nav>
+
+    <div class="workbench">
+      <figure class="drawing">
+        <div class="drawing-head">
+          <h2><span class="diagram-key" aria-hidden="true"></span>ばねの設計図</h2>
+          <span>静止つり合い</span>
+        </div>
+        <svg class="diagram" viewBox="0 0 480 310" role="img" aria-labelledby="diagram-title diagram-desc">
+          <title id="diagram-title">ばねをつるしたときの伸び</title>
+          <desc id="diagram-desc">荷重をかける前のばねの下端を基準に、つり合いでの下端の位置を示す。</desc>
+          <defs>
+            <pattern id="fine-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M 20 0 H 0 V 20" fill="none" stroke="#315457" stroke-width=".8"/>
+            </pattern>
+            <pattern id="major-grid" width="100" height="100" patternUnits="userSpaceOnUse">
+              <rect width="100" height="100" fill="url(#fine-grid)"/>
+              <path d="M 100 0 H 0 V 100" fill="none" stroke="#436265" stroke-width="1"/>
+            </pattern>
+            <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse">
+              <path d="M-2 7 L5 0 M5 7 L12 0" stroke="#a5bdb5" stroke-width="1.5"/>
+            </pattern>
+            <linearGradient id="wire" x1="0" x2="1" y1="0" y2=".3">
+              <stop stop-color="#91b0ac"/><stop offset=".32" stop-color="#f8fcda"/>
+              <stop offset=".66" stop-color="#d0e6d6"/><stop offset="1" stop-color="#779b98"/>
+            </linearGradient>
+            <linearGradient id="metal">
+              <stop stop-color="#cb854b"/><stop offset=".18" stop-color="#f3b975"/>
+              <stop offset=".58" stop-color="#ebaa62"/><stop offset="1" stop-color="#c3834a"/>
+            </linearGradient>
+          </defs>
+          <rect width="480" height="310" fill="url(#major-grid)"/>
+          <path d="M36 27 h12 m-6 -6 v12 M432 283 h12 m-6 -6 v12" fill="none" stroke="#829b96"/>
+          <path d="M123 39 h123 v9 H123z" fill="url(#hatch)"/>
+          <path d="M122 49 H247" stroke="#dfece0" stroke-width="3"/>
+          <path d="M185 50 v12" stroke="#e4ecdc" stroke-width="3"/>
+          <g class="ruler" fill="none" stroke="#91aca5">
+            <path d="M55 113 v104 M55 113 h12 m-12 26 h7 m-7 26 h12 m-12 26 h7 m-7 26 h12"/>
+          </g>
+          <g class="scale-label" text-anchor="end">
+            <text x="49" y="117">0</text><text x="49" y="169">100</text><text x="49" y="221">200</text>
+            <text x="65" y="240">mm</text>
+          </g>
+          <path d="M68 113 H338" stroke="#a8bbb6" stroke-dasharray="4 5"/>
+          <text class="ref-label" x="346" y="118">自然長の下端</text>
+          <g id="eq-line">
+            <path d="M68 0 H338" stroke="#f4c78d" stroke-dasharray="7 4"/>
+            <circle cx="334" cy="0" r="3" fill="#f4c78d"/>
+            <text x="346" y="5" fill="#ffda9f" class="reference">つり合い</text>
+          </g>
+          <path id="dimension" stroke="#f4c78d" stroke-width="1.6" fill="none"/>
+          <text id="extension-label" x="300" text-anchor="end" fill="#ffda9f" class="measure"></text>
+          <path id="coil-shadow" fill="none" stroke="#102d30" stroke-width="8" stroke-linecap="round"/>
+          <path id="coil" fill="none" stroke="url(#wire)" stroke-width="4.4" stroke-linecap="round"/>
+          <g id="weight">
+            <path d="M185 0 v8 q0 5 -4 7 q-7 4 1 9" fill="none" stroke="#d8dfcc" stroke-width="3"/>
+            <rect x="174" y="20" width="22" height="9" rx="3" fill="#e7aa6a" stroke="#704f38"/>
+            <rect x="149" y="25" width="72" height="44" rx="7" fill="url(#metal)" stroke="#2d392f" stroke-width="2"/>
+            <path d="M154 30 h62 M154 63 h62" stroke="#815933" stroke-opacity=".55"/>
+            <text id="mass-label" x="185" y="52" text-anchor="middle" class="mass-label"></text>
+          </g>
+        </svg>
+        <figcaption>
+          <div><span>設計上の伸び</span><strong id="actual-mm"></strong></div>
+          <div><span>設計上の周期</span><strong id="actual-period"></strong></div>
+          <p>重力加速度は g = 10 m/s² と近似</p>
+        </figcaption>
+      </figure>
+
+      <section class="trial" aria-labelledby="trial-title">
+        <div class="trial-header">
+          <p class="step" id="step"></p>
+          <h2 id="trial-title" tabindex="-1"></h2>
+        </div>
+        <div class="goals">
+          <h3><span class="target-icon" aria-hidden="true"></span>目標</h3>
+          <dl><div><dt>伸び</dt><dd id="goal-mm"></dd></div><div><dt>周期</dt><dd id="goal-period"></dd></div></dl>
+          <p id="exact-goal"></p>
+        </div>
+        <form id="parts">
+          <fieldset><legend>おもりの質量 <i>m</i></legend><div class="options" id="masses"></div></fieldset>
+          <fieldset><legend>ばね定数 <i>k</i></legend><div class="options" id="springs"></div></fieldset>
+          <div class="actions">
+            <button class="primary" type="submit">この組み合わせを判定</button>
+            <button class="reset" id="reset" type="button">選び直す</button>
+          </div>
+          <button class="diagnose" id="impossible" type="button" hidden>両方は満たせない</button>
+        </form>
+        <div id="feedback" role="status" aria-live="polite" aria-atomic="true"></div>
+        <button id="next" class="next" type="button" hidden>次の問題へ</button>
+      </section>
+    </div>
+    <details class="model">
+      <summary>このパズルの物理モデル</summary>
+      <p>自然長からの伸びを下向きに測ります。質量のない線形ばねに質点をつるし、静止つり合いのまわりで小さく自由振動すると考えます。減衰・外からの加振・初期張力はありません。</p>
+      <p>一様な重力加速度は学習用に g = 10 m/s² と近似します。重力はつり合いの位置を変えますが、このモデルでの周期は変えません。図と数値は設計値です。</p>
+    </details>
+  </main>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <h2 id="guide-title">遊び方</h2>
+    <ol>
+      <li>目標の伸びと周期を読みます。周期は、おもりが小さく揺れて元の位置と動きに戻るまでの時間です。</li>
+      <li>質量とばね定数を選び、設計図を見て「この組み合わせを判定」を押します。</li>
+      <li>診断問題では、二つの目標を同時に満たせるかも考えます。どの問題も何度でも選び直せます。</li>
+    </ol>
+    <p>周期は小数第3位に丸めて表示し、判定には目標欄の分数を使います。</p>
+    <p>Tab で項目を移り、矢印キーで部品を選べます。</p>
+    <button id="close-guide" class="primary" type="button">閉じる</button>
+  </dialog>
+</body>
+</html>
